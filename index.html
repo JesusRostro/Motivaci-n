@@ -1,0 +1,417 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Anti-Procrastinación IA</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            color: #333;
+            transition: all 0.5s ease;
+        }
+
+        body.morning {
+            background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+        }
+
+        body.afternoon {
+            background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+        }
+
+        body.evening {
+            background: linear-gradient(135deg, #fa709a 0%, #fee140 100%);
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        header {
+            text-align: center;
+            color: white;
+            padding: 30px 0;
+            margin-bottom: 30px;
+        }
+
+        h1 {
+            font-size: 2.5em;
+            margin-bottom: 10px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.2);
+        }
+
+        .subtitle {
+            font-size: 1.2em;
+            opacity: 0.9;
+        }
+
+        .filters {
+            background: rgba(255,255,255,0.95);
+            padding: 25px;
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+            margin-bottom: 30px;
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+        }
+
+        .filter-group {
+            display: flex;
+            flex-direction: column;
+        }
+
+        label {
+            font-weight: bold;
+            margin-bottom: 8px;
+            color: #555;
+        }
+
+        select {
+            padding: 12px;
+            border: 2px solid #ddd;
+            border-radius: 8px;
+            font-size: 16px;
+            background: white;
+            cursor: pointer;
+            transition: border-color 0.3s;
+        }
+
+        select:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+
+        .generate-btn {
+            grid-column: 1 / -1;
+            padding: 15px 30px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            border-radius: 10px;
+            font-size: 1.2em;
+            font-weight: bold;
+            cursor: pointer;
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+
+        .generate-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(0,0,0,0.3);
+        }
+
+        .frase-container {
+            background: rgba(255,255,255,0.98);
+            padding: 40px;
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+            min-height: 200px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-bottom: 30px;
+            position: relative;
+            transition: all 0.3s ease;
+        }
+
+        .frase {
+            font-size: 1.5em;
+            text-align: center;
+            color: #333;
+            line-height: 1.6;
+            font-weight: 500;
+            transition: opacity 0.3s, transform 0.3s;
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        .frase-number {
+            position: absolute;
+            top: 15px;
+            right: 20px;
+            color: #999;
+            font-size: 0.9em;
+        }
+
+        .stats {
+            background: rgba(255,255,255,0.9);
+            padding: 15px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+            text-align: center;
+            color: #666;
+        }
+
+        .all-frases {
+            background: rgba(255,255,255,0.95);
+            padding: 25px;
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+        }
+
+        .all-frases h2 {
+            margin-bottom: 20px;
+            color: #333;
+            cursor: pointer;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 10px;
+            border-radius: 8px;
+            transition: background 0.3s;
+        }
+
+        .all-frases h2:hover {
+            background: #f0f0f0;
+        }
+
+        .toggle-icon {
+            font-size: 1.5em;
+            transition: transform 0.3s;
+        }
+
+        .toggle-icon.open {
+            transform: rotate(180deg);
+        }
+
+        .frases-grid {
+            display: none;
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            gap: 15px;
+            max-height: 600px;
+            overflow-y: auto;
+            padding: 10px;
+        }
+
+        .frases-grid.show {
+            display: grid;
+        }
+
+        .frase-card {
+            background: #f8f9fa;
+            padding: 15px;
+            border-radius: 8px;
+            border-left: 4px solid #667eea;
+            font-size: 0.9em;
+            line-height: 1.5;
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+
+        .frase-card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+        }
+
+        .frase-card .number {
+            font-weight: bold;
+            color: #667eea;
+            margin-bottom: 5px;
+        }
+
+        .frase-card .text {
+            margin-bottom: 8px;
+        }
+
+        .frase-card .tags {
+            font-size: 0.8em;
+            color: #888;
+        }
+
+        @media (max-width: 768px) {
+            .filters {
+                grid-template-columns: 1fr;
+            }
+            
+            h1 {
+                font-size: 2em;
+            }
+            
+            .frase {
+                font-size: 1.2em;
+            }
+            
+            .frase-container {
+                padding: 25px;
+            }
+        }
+    </style>
+</head>
+<body class="morning">
+    <div class="container">
+        <header>
+            <h1>🚀 Anti-Procrastinación IA</h1>
+            <p class="subtitle">Tu dosis diaria de acción inmediata</p>
+        </header>
+
+        <div class="filters">
+            <div class="filter-group">
+                <label for="momento">🕐 Momento del día:</label>
+                <select id="momento">
+                    <option value="mañana">Mañana (6:00-12:00)</option>
+                    <option value="tarde">Tarde (12:00-18:00)</option>
+                    <option value="noche">Noche (18:00-24:00)</option>
+                    <option value="cualquiera">Cualquier momento</option>
+                </select>
+            </div>
+
+            <div class="filter-group">
+                <label for="accion">🎯 Tipo de acción:</label>
+                <select id="accion">
+                    <option value="trabajo">💼 Trabajo/Proyectos</option>
+                    <option value="estudio">📚 Estudio/Aprendizaje</option>
+                    <option value="ejercicio">🏃 Ejercicio/Salud</option>
+                    <option value="creatividad">🎨 Creatividad/Arte</option>
+                    <option value="tareas">📝 Tareas personales</option>
+                    <option value="descanso">😴 Descanso/Meditación</option>
+                    <option value="cualquiera">Cualquier tipo</option>
+                </select>
+            </div>
+
+            <button class="generate-btn" onclick="generarFrase()">
+                ⚡ GENERAR MI FRASE DE ACCIÓN
+            </button>
+        </div>
+
+        <div class="frase-container">
+            <span class="frase-number" id="fraseNumero"></span>
+            <p class="frase" id="fraseTexto">
+                Selecciona el momento del día y el tipo de acción, luego haz clic en el botón para recibir tu frase personalizada.
+            </p>
+        </div>
+
+        <div class="stats" id="stats">
+            <p>🎯 Frases disponibles: <strong id="totalFrases">500</strong> | 
+            📊 Filtradas para ti: <strong id="frasesFiltradas">500</strong></p>
+        </div>
+
+        <div class="all-frases">
+            <h2 onclick="toggleAllFrases()">
+                Ver todas las frases
+                <span class="toggle-icon" id="toggleIcon">▼</span>
+            </h2>
+            <div class="frases-grid" id="frasesGrid"></div>
+        </div>
+    </div>
+
+    <script src="frases.js"></script>
+    <script>
+        let frasesFiltradas = [...frasesDB];
+        let ultimaFrase = null;
+
+        // Detectar momento del día automáticamente
+        function detectarMomentoDelDia() {
+            const hora = new Date().getHours();
+            const selectMomento = document.getElementById('momento');
+            
+            if (hora >= 6 && hora < 12) {
+                document.body.className = 'morning';
+                selectMomento.value = 'mañana';
+            } else if (hora >= 12 && hora < 18) {
+                document.body.className = 'afternoon';
+                selectMomento.value = 'tarde';
+            } else {
+                document.body.className = 'evening';
+                selectMomento.value = 'noche';
+            }
+            
+            actualizarEstadisticas();
+        }
+
+        // Generar frase
+        function generarFrase() {
+            const momento = document.getElementById('momento').value;
+            const accion = document.getElementById('accion').value;
+            
+            // Filtrar frases
+            frasesFiltradas = frasesDB.filter(frase => {
+                const momentoValido = momento === 'cualquiera' || frase.momentos.includes(momento);
+                const accionValida = accion === 'cualquiera' || frase.categorias.includes(accion);
+                return momentoValido && accionValida;
+            });
+            
+            if (frasesFiltradas.length === 0) {
+                document.getElementById('fraseTexto').textContent = "No hay frases para estos criterios. Intenta seleccionar opciones más amplias.";
+                document.getElementById('fraseNumero').textContent = "";
+                return;
+            }
+            
+            // Seleccionar frase aleatoria
+            let fraseAleatoria;
+            do {
+                fraseAleatoria = frasesFiltradas[Math.floor(Math.random() * frasesFiltradas.length)];
+            } while (fraseAleatoria.id === ultimaFrase && frasesFiltradas.length > 1);
+            
+            ultimaFrase = fraseAleatoria.id;
+            
+            // Animación
+            const fraseElemento = document.getElementById('fraseTexto');
+            const container = document.querySelector('.frase-container');
+            
+            fraseElemento.style.opacity = '0';
+            fraseElemento.style.transform = 'translateY(10px)';
+            
+            setTimeout(() => {
+                document.getElementById('fraseTexto').textContent = fraseAleatoria.texto;
+                document.getElementById('fraseNumero').textContent = `#${fraseAleatoria.id}`;
+                fraseElemento.style.opacity = '1';
+                fraseElemento.style.transform = 'translateY(0)';
+            }, 300);
+            
+            actualizarEstadisticas();
+        }
+
+        // Actualizar estadísticas
+        function actualizarEstadisticas() {
+            document.getElementById('totalFrases').textContent = frasesDB.length;
+            document.getElementById('frasesFiltradas').textContent = frasesFiltradas.length;
+        }
+
+        // Toggle para ver todas las frases
+        function toggleAllFrases() {
+            const grid = document.getElementById('frasesGrid');
+            const icon = document.getElementById('toggleIcon');
+            
+            if (grid.classList.contains('show')) {
+                grid.classList.remove('show');
+                icon.classList.remove('open');
+            } else {
+                mostrarTodasLasFrases();
+                grid.classList.add('show');
+                icon.classList.add('open');
+            }
+        }
+
+        // Mostrar todas las frases en la grilla
+        function mostrarTodasLasFrases() {
+            const grid = document.getElementById('frasesGrid');
+            grid.innerHTML = '';
+            
+            frasesDB.forEach(frase => {
+                const card = document.createElement('div');
+                card.className = 'frase-card';
+                card.innerHTML = `
+                    <div class="number">#${frase.id}</div>
+                    <div class="text">${frase.texto}</div>
+                    <div class="tags">🕐 ${frase.momentos.join(', ')} | 🎯 ${frase.categorias.join(', ')}</div>
+                `;
+                grid.appendChild(card);
+            });
+        }
+
+        // Inicializar
+        window.onload = function() {
+            detectarMomentoDelDia();
+        };
+    </script>
+</body>
+</html>
